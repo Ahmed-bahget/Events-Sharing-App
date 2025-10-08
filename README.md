@@ -2,13 +2,14 @@
 
 An interactive web application that enables users to **create, share, and attend events** with an integrated **chat system**, **friend management**, and **payment support** for premium events. Built using **React**, **TypeScript**, **Vite**, and **Radix UI**, this project demonstrates a modular front-end architecture, responsive design, and real-time UI interactions.
 
+**Demo:** https://events-sharing-app.vercel.app/
 ---
 
 ## 🚀 Features
 
 * **Event Management**
 
-  * Create, edit, and view detailed event pages.
+  * Create and view detailed event pages.
   * Like, dislike, and comment on events.
   * Attend or leave events in real time.
 
@@ -43,7 +44,7 @@ An interactive web application that enables users to **create, share, and attend
 
 ## 🛠️ Tech Stack
 
-* **Frontend:** React 18, TypeScript, Vite
+* **Frontend:** React , TypeScript, Vite
 * **UI Components:** Radix UI, Tailwind CSS, Lucide Icons
 * **Data Mocking:** Local mockData integration
 * **Utilities:** class-variance-authority, clsx, sonner (for toasts)
@@ -81,5 +82,3 @@ npm run dev
 * Integrated **toast notifications** for real-time feedback.
 * Simulated **payment flow** and **attendance gating**.
 * Showcased **modular UI architecture** with reusable components.
-
----
