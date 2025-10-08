@@ -15,6 +15,7 @@ import { AttendeeProfile } from './components/AttendeeProfile';
 import { Toaster } from './components/ui/sonner';
 import { toast } from 'sonner@2.0.3';
 import {
+   users as allUsers,
   currentUser,
   users,
   events as initialEvents,
@@ -41,12 +42,28 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('events');
   const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
   const [selectedAttendee, setSelectedAttendee] = useState<User | null>(null);
-
-  const friends = getFriends();
-  const pendingFriends = friendsList
+  const [pendingFriendsList, setPendingFriendsList] = useState<User[]>([]);
+const [friends, setFriends] = useState<User[]>(
+  allUsers
+    .filter((u) => u.id !== currentUser.id)
+    .slice(0, 2)
+); 
+  const [outgoingRequests, setOutgoingRequests] = useState<User[]>(friendsList
     .filter(f => f.status === 'pending')
     .map(f => getUserById(f.id))
-    .filter(Boolean) as typeof users;
+    .filter(Boolean) as typeof users);
+  const [incomingRequests, setIncomingRequests] = useState<User[]>([]);
+  const [users, setUsers] = useState<User[]>(
+  allUsers.filter((u) => u.id !== currentUser.id) 
+);
+
+  const handleAddFriend = (user: User) => {
+    if (!outgoingRequests.find((u) => u.id === user.id)) {
+      setOutgoingRequests((prev) => [...prev, user]);
+    }
+  };
+
+
 
   const selectedEvent = events.find(e => e.id === selectedEventId);
 
@@ -55,7 +72,7 @@ export default function App() {
       if (event.id === eventId) {
         const hasLiked = event.likes.includes(currentUser.id);
         const hasDisliked = event.dislikes.includes(currentUser.id);
-        
+
         return {
           ...event,
           likes: hasLiked
@@ -68,7 +85,7 @@ export default function App() {
       }
       return event;
     }));
-    
+
     toast.success('Reaction updated!');
   };
 
@@ -77,7 +94,7 @@ export default function App() {
       if (event.id === eventId) {
         const hasLiked = event.likes.includes(currentUser.id);
         const hasDisliked = event.dislikes.includes(currentUser.id);
-        
+
         return {
           ...event,
           dislikes: hasDisliked
@@ -90,7 +107,7 @@ export default function App() {
       }
       return event;
     }));
-    
+
     toast.success('Reaction updated!');
   };
 
@@ -100,15 +117,14 @@ export default function App() {
 
     const isAttending = event.attendees.includes(currentUser.id);
     const hasPaid = paidEvents.includes(eventId);
-    
-    // For pro events, check payment status
+
     if (event.isPro && !hasPaid && !isAttending) {
       toast.error('Please complete payment first to attend this pro event');
       return;
     }
-    
+
     if (isAttending) {
-      setEvents(events.map(e => 
+      setEvents(events.map(e =>
         e.id === eventId
           ? { ...e, attendees: e.attendees.filter(id => id !== currentUser.id) }
           : e
@@ -116,12 +132,12 @@ export default function App() {
       setPaidEvents(paidEvents.filter(id => id !== eventId));
       toast.info('You are no longer attending this event');
     } else {
-      setEvents(events.map(e => 
+      setEvents(events.map(e =>
         e.id === eventId
           ? { ...e, attendees: [...e.attendees, currentUser.id] }
           : e
       ));
-      
+
       toast.success('You are now attending this event!');
     }
   };
@@ -137,14 +153,13 @@ export default function App() {
   const handlePaymentComplete = () => {
     if (selectedPaymentEvent) {
       setPaidEvents([...paidEvents, selectedPaymentEvent.id]);
-      
-      // Add user to attendees after payment
-      setEvents(events.map(e => 
+
+      setEvents(events.map(e =>
         e.id === selectedPaymentEvent.id && !e.attendees.includes(currentUser.id)
           ? { ...e, attendees: [...e.attendees, currentUser.id] }
           : e
       ));
-      
+
       toast.success('Payment successful! You\'re now attending the event.');
     }
   };
@@ -160,7 +175,7 @@ export default function App() {
       dislikes: [],
       comments: []
     };
-    
+
     setEvents([newEvent, ...events]);
     toast.success('Event created successfully!');
   };
@@ -192,7 +207,7 @@ export default function App() {
       timestamp: new Date().toISOString(),
       read: false
     };
-    
+
     setMessages([...messages, newMessage]);
     toast.success('Message sent!');
   };
@@ -205,13 +220,13 @@ export default function App() {
     const user = getUserById(userId);
     if (user) {
       setSelectedAttendee(user);
-      setSelectedEventId(null); // Close event detail
+      setSelectedEventId(null);
     }
   };
 
   const handleAttendeeEventClick = (eventId: string) => {
     setSelectedEventId(eventId);
-    setSelectedAttendee(null); // Close attendee profile
+    setSelectedAttendee(null); 
   };
 
   const handleProfileClick = () => {
@@ -224,26 +239,33 @@ export default function App() {
 
   const filteredEvents = events.filter(event => {
     const matchesSearch = event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         event.location.toLowerCase().includes(searchQuery.toLowerCase());
+      event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      event.location.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === 'all' || event.category === categoryFilter;
-    
+
     return matchesSearch && matchesCategory;
   });
 
   const categories = ['all', ...Array.from(new Set(events.map(e => e.category)))];
 
-  // Show attendee profile if selected
   if (selectedAttendee) {
     return (
       <AttendeeProfile
         attendee={selectedAttendee}
         events={events}
+        currentUser={currentUser}
         onBack={() => setSelectedAttendee(null)}
         onEventClick={handleAttendeeEventClick}
+        onAddFriend={(userId) => console.log('Add friend', userId)}
+        onRemoveFriend={(userId) => console.log('Remove friend', userId)}
+        onAcceptFriend={(userId) => console.log('Accept friend', userId)}
+        isFriend={false}
+        isPending={false}
+        isRequestReceived={false}
       />
     );
   }
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -343,11 +365,14 @@ export default function App() {
           </TabsContent>
 
           <TabsContent value="friends">
-            <div className="max-w-2xl mx-auto">
+            <div className="p-6 max-w-5xl mx-auto">
               <FriendsList
+                users={users}
                 friends={friends}
-                pendingFriends={pendingFriends}
+                outgoingRequests={outgoingRequests}
+                incomingRequests={incomingRequests}
                 onMessageClick={handleMessageClick}
+                onAddFriend={handleAddFriend}
               />
             </div>
           </TabsContent>
