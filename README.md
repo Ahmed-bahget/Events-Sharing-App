@@ -1,5 +1,8 @@
 # Event Sharing App
 
+![EventShare home](docs/screenshot.png)
+
+
 An interactive web application that enables users to **create, share, and attend events** with an integrated **chat system**, **friend management**, and **payment support** for premium events. Built using **React**, **TypeScript**, **Vite**, and **Radix UI**, this project demonstrates a modular front-end architecture, responsive design, and real-time UI interactions.
 
 **Demo:** https://events-sharing-app.vercel.app/
